@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UI Vocabulary Board",
+  "description": "A single source image and an ordered forest of UI annotations. All geometry is in original image pixels, with the origin at the top left.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "title", "image", "categories", "elements"],
+  "properties": {
+    "version": { "type": "integer", "const": 1, "description": "Board format version." },
+    "title": { "$ref": "#/$defs/label", "description": "Short name for the screen or flow." },
+    "description": { "$ref": "#/$defs/prose", "description": "Context or task shown in this capture." },
+    "initialSelection": { "$ref": "#/$defs/id", "description": "Optional element ID to inspect on first open." },
+    "image": { "$ref": "#/$defs/image" },
+    "categories": {
+      "type": "array",
+      "description": "Groups in display order. Every category must have at least one annotation.",
+      "items": { "$ref": "#/$defs/category" },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "elements": {
+      "type": "array",
+      "description": "Annotations in reading order. At least one root is required. Parents can appear before or after children.",
+      "items": { "$ref": "#/$defs/element" },
+      "contains": { "properties": { "parentId": { "type": "null" } } },
+      "minItems": 1,
+      "maxItems": 2000
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "description": "Stable lowercase identifier, e.g. workout-duration.",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "maxLength": 80
+    },
+    "label": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" },
+    "prose": { "type": "string", "minLength": 1, "maxLength": 600, "pattern": "\\S" },
+    "guidance": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "\\S" }
+    },
+    "image": {
+      "type": "object",
+      "description": "Intrinsic dimensions of the image before viewer zoom or device scaling.",
+      "additionalProperties": false,
+      "required": ["width", "height", "alt"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Local image path, relative to the board JSON unless absolute. Omit when supplying --image.",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "width": { "$ref": "#/$defs/dimension" },
+        "height": { "$ref": "#/$defs/dimension" },
+        "alt": { "$ref": "#/$defs/prose", "description": "Text alternative for the screenshot." }
+      }
+    },
+    "dimension": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+    "category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "description": "Unique within categories." },
+        "name": { "$ref": "#/$defs/label", "description": "Distinct group heading, e.g. Navigation." }
+      }
+    },
+    "coordinate": { "type": "number", "minimum": 0, "maximum": 1000000 },
+    "extent": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+    "bounds": {
+      "type": "object",
+      "description": "Tight axis-aligned rectangle inside the source and the parent bounds. Coordinates are absolute, including for children.",
+      "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": { "$ref": "#/$defs/coordinate" },
+        "y": { "$ref": "#/$defs/coordinate" },
+        "width": { "$ref": "#/$defs/extent" },
+        "height": { "$ref": "#/$defs/extent" }
+      }
+    },
+    "shape": {
+      "type": "object",
+      "description": "Hit region. A rectangle is the default. An ellipse is inscribed in bounds. A polygon must span its bounds.",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "enum": ["rect", "ellipse", "polygon"] },
+        "points": {
+          "type": "array",
+          "description": "Simple polygon of distinct absolute [x, y] vertices in perimeter order. The closing edge is implicit.",
+          "minItems": 3,
+          "maxItems": 128,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "$ref": "#/$defs/coordinate" }
+          }
+        }
+      },
+      "if": { "properties": { "type": { "const": "polygon" } } },
+      "then": { "required": ["points"] },
+      "else": { "properties": { "points": false } }
+    },
+    "element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "parentId", "name", "category", "description", "bounds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "description": "Unique within elements. Prefer role and context over list position." },
+        "parentId": {
+          "description": "The nearest enclosing element ID, or null for a root. Trees may have up to 16 levels including the root.",
+          "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+        },
+        "name": { "$ref": "#/$defs/label", "description": "Canonical technical term in its established capitalization." },
+        "category": { "$ref": "#/$defs/id", "description": "ID of a declared category." },
+        "aliases": {
+          "description": "Alternative names for this concept, including platform-specific terms.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/label" }
+        },
+        "description": { "$ref": "#/$defs/prose", "description": "Concise explanation of what the annotation identifies here." },
+        "bounds": { "$ref": "#/$defs/bounds" },
+        "shape": { "$ref": "#/$defs/shape" },
+        "state": { "$ref": "#/$defs/label", "description": "Observed state, e.g. Selected or Disabled." },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "Estimated confidence in the identification, from 0 to 1." },
+        "purpose": { "$ref": "#/$defs/prose", "description": "User need or interaction supported by the element." },
+        "suggestedProperties": { "$ref": "#/$defs/guidance", "description": "Concrete implementation suggestions, e.g. step: 5 min." },
+        "notes": { "$ref": "#/$defs/guidance", "description": "Engineering or accessibility guidance, caveats and uncertainty." }
+      }
+    }
+  }
+}

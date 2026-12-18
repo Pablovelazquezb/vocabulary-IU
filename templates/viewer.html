@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Vocabulary Board</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #161f32;
+  --muted: #58667b;
+  --rule: #dce1ea;
+  --accent: #214fe0;
+  --hover: #f0f4fa;
+  --tint: #e9efff;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --ease: 160ms cubic-bezier(.22,1,.36,1);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3, p, dl, dd, ul { margin: 0 }
+body { background: #fff }
+button, input, textarea { font: inherit; color: inherit }
+button {
+  display: inline-flex; justify-content: center; align-items: center; gap: 8px;
+  border: 1px solid transparent; border-radius: 7px; background: transparent;
+  cursor: pointer; padding: 7px 11px; font-size: 14px; font-weight: 530;
+  line-height: 1.35; transition: background-color var(--ease), color var(--ease);
+}
+button:disabled { cursor: default; color: #8994a7 }
+@media (hover: hover) { button:enabled:hover { background: var(--hover) } }
+button:enabled:active { background: #dde6f4 }
+button:focus-visible, [tabindex]:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
+}
+svg { display: block }
+.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.truncate { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0 }
+.mono { font: 12px/1.4 var(--mono); font-variant-numeric: tabular-nums }
+.square { padding: 0; width: 36px; height: 36px; flex: none }
+kbd { font: 12px/1.4 var(--mono); border-radius: 4px; border: 1px solid var(--rule); padding: 1px 5px; color: var(--muted); background: #fafbfe }
+h2 { font-size: 17px; letter-spacing: -.035em; line-height: 1.3 }
+h3 { font-size: 14px; letter-spacing: -.01em; font-weight: 620; margin-bottom: 6px }
+#app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr) auto }
+header, .toolbar, .panel-head, .foot, #crumbs, .tools, #compact, .category { display: flex; align-items: center }
+header { height: 64px; padding: 0 20px; gap: 18px; border-bottom: 1px solid var(--rule) }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 680; letter-spacing: -.05em; white-space: nowrap }
+.logo { color: var(--accent); flex: none }
+h1 { border-left: 1px solid #ccd3df; padding-left: 18px; font-size: 15px; font-weight: 500; letter-spacing: -.015em; color: var(--muted) }
+#outlines { margin-left: auto; flex: none }
+#outlines::after { content: ''; width: 31px; height: 18px; border-radius: 10px; background: #828da0 }
+#outlines::before { content: ''; position: absolute; right: 26px; width: 12px; height: 12px; background: white; border-radius: 50%; transition: transform var(--ease) }
+#outlines { position: relative }
+#outlines[aria-pressed=true]::after { background: var(--accent) }
+#outlines[aria-pressed=true]::before { transform: translateX(13px) }
+#help { flex: none; border-color: var(--rule) }
+#open-index, #compact, .dismiss { display: none }
+.workspace { display: grid; min-height: 0; grid-template-columns: clamp(265px,21vw,338px) minmax(0,1fr) clamp(308px,24vw,390px) }
+aside { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: white }
+.panel-head { padding: 16px 20px 12px; min-height: 61px; gap: 9px }
+.panel-head h2 { margin-right: auto }
+#total { padding: 3px 7px; background: var(--hover); color: var(--muted); border-radius: 5px }
+.search {
+  display: flex; align-items: center; gap: 8px; margin: 0 16px 12px;
+  border: 1px solid #cad2df; border-radius: 8px; padding: 0 10px;
+  color: var(--muted); background: #fafbfd; min-height: 39px; font-size: 14px;
+}
+.search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px #dce5ff }
+input { padding: 0; background: none; min-width: 0; width: 100%; outline: none; border: 0; color: var(--ink) }
+input::placeholder { color: #657389 }
+input:focus + kbd, input:not(:placeholder-shown) + kbd { display: none }
+.scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b9c3d3 transparent }
+#groups { padding: 0 10px 20px; scroll-padding-block: 45px 10px }
+.group { margin-bottom: 10px }
+.group-title {
+  width: 100%; gap: 9px; justify-content: start; color: #45546b;
+  font: 600 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+  padding: 10px; position: sticky; top: 0; z-index: 1; background: white; text-align: left;
+}
+.group-title .icon { width: 15px; margin-left: auto }
+.group-title[aria-expanded=false] .icon { transform: rotate(-90deg) }
+.quantity { color: #65728a; font-weight: 400 }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--color); flex: none }
+.term { width: 100%; gap: 11px; padding: 9px 10px; justify-content: start; text-align: left; font-weight: 450 }
+.term .icon { color: #6d7c92; width: 16px; height: 16px }
+.term small { color: var(--muted); font-size: 12px; max-width: 37%; margin-left: -4px }
+.term .mono { margin-left: auto; color: #627089; font-size: 11.5px }
+.term.preview { background: var(--hover) }
+.term[aria-current=true], .term[aria-current=true]:hover { background: var(--tint); color: #163fbf; font-weight: 600 }
+.term[aria-current=true] > * { color: inherit }
+.empty { text-align: center; padding: 24px 12px; color: var(--muted) }
+.empty button { color: var(--accent); margin-top: 8px }
+
+/* Only the image and the SVG share the zoomed rectangle. Canvas chrome stays fixed. */
+main { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0,1fr) auto; border-inline: 1px solid var(--rule) }
+#viewport {
+  touch-action: pinch-zoom; overflow: hidden; position: relative; user-select: none;
+  background-color: #f3f6fb;
+  background-image: radial-gradient(circle, #c7d1e1 .9px, transparent 1px);
+  background-size: 16px 16px; background-position: center;
+  isolation: isolate;
+}
+#viewport:focus-visible { outline-offset: -3px }
+#details:focus-visible { outline-offset: -3px }
+#viewport.can-pan { cursor: grab }
+#viewport.over-target { cursor: crosshair }
+#viewport.panning { cursor: grabbing }
+#scene { position: absolute; pointer-events: none; box-shadow: 0 8px 28px #152b5521, 0 1px 4px #152b5521, 0 0 0 1px #162a4714 }
+#scene img, #overlay { position: absolute; inset: 0; width: 100%; height: 100% }
+.tick { position: absolute; width: 12px; height: 12px; color: #7789a7 }
+.tick:nth-of-type(odd) { left: -10px; border-left: 1px solid }
+.tick:nth-of-type(even) { right: -10px; border-right: 1px solid }
+.tick:nth-of-type(-n+2) { top: -10px; border-top: 1px solid }
+.tick:nth-of-type(n+3) { bottom: -10px; border-bottom: 1px solid }
+#overlay > * { vector-effect: non-scaling-stroke; fill: transparent; stroke-linejoin: round }
+#overlay.all > .match { stroke: var(--color); stroke-width: 1.5px; fill: var(--color); fill-opacity: .05 }
+#overlay > .match.active {
+  stroke: #184cff; stroke-width: 2.5px; fill: #245bff; fill-opacity: .09;
+  filter: drop-shadow(0 0 1px #fff9);
+}
+#flag {
+  position: absolute; background: var(--accent); color: white; padding: 3px 7px;
+  border-radius: 4px; font: 600 12px/1.45 var(--mono); pointer-events: none;
+  transform: translateY(-50%); letter-spacing: .015em;
+}
+#flag::before { content: ''; position: absolute; top: 50%; right: 100%; width: var(--leader); border-top: 1px solid var(--accent) }
+.toolbar { position: absolute; inset: 16px 18px auto; justify-content: space-between; gap: 5px; pointer-events: none }
+#resolution { display: flex; align-items: center; gap: 6px; color: #4c5f7c; background: #f3f6fbea; padding: 4px; border-radius: 3px }
+.tools { border: 1px solid #d1d9e6; border-radius: 9px; box-shadow: 0 2px 5px #23375c0b; background: #fff; pointer-events: auto; padding: 2px; cursor: default }
+.tools button { height: 32px }
+.tools .icon { width: 16px }
+#zoom { min-width: 54px; text-align: center; font-size: 13px; font-weight: 550 }
+#fit { margin-left: 5px; padding: 4px 9px; font-size: 13px; gap: 6px }
+.tools::after { content: ''; height: 18px; border-right: 1px solid var(--rule); order: 1; margin-left: 4px }
+.tools #fit { order: 2 }
+#hint { position: absolute; bottom: 13px; left: 50%; transform: translateX(-50%); background: #f3f6fbef; color: #4d607d; padding: 3px 9px; border-radius: 5px; font-size: 13px; pointer-events: none; white-space: nowrap }
+#hint .touch { display: none }
+@media (hover:none) { #hint .touch { display: inline } #hint .mouse { display: none } }
+#tip {
+  position: fixed; z-index: 3; pointer-events: none; width: min(285px, 88vw); padding: 13px 16px;
+  color: #fff; background: #121e36; border: 1px solid #ffffff26; border-radius: 10px;
+  box-shadow: 0 8px 26px #08183538; overflow-wrap: anywhere;
+}
+#tip-category { color: #becff8; text-transform: uppercase; letter-spacing: .07em }
+#tip-name { font-size: 17px; letter-spacing: -.02em; margin: 3px 0 }
+#tip-desc { font-size: 14px; color: #dde5f4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.path { display: flex; align-items: center; gap: 7px; padding: 7px 14px; border-top: 1px solid var(--rule); min-width: 0 }
+#root { border-color: var(--rule) }
+#parent { border-color: var(--rule); font-size: 13px; gap: 6px; min-height: 36px }
+#parent .icon { width: 15px }
+#crumbs { flex: 1; overflow-x: auto; scrollbar-width: thin; padding: 4px; gap: 2px; color: var(--muted) }
+#crumbs button { padding: 3px 5px; white-space: nowrap; font-size: 13px }
+#crumbs .icon { width: 14px; color: #75839b }
+#crumbs [aria-current] { color: var(--accent); font-weight: 600 }
+
+/* Inspector */
+#info .panel-head { gap: 3px; border-bottom: 1px solid var(--rule); padding-block: 12px }
+#serial { color: var(--muted); margin-right: 7px }
+#info .square { width: 31px; height: 31px }
+#details { flex: 1; padding: 0 21px 24px; overflow-wrap: anywhere; color: #394961; font-size: 14px }
+#details section { border-bottom: 1px solid var(--rule); padding: 18px 0 }
+#details section:last-child { border-bottom: none }
+#details h3 { color: var(--ink) }
+.category { gap: 7px; color: var(--muted); font-weight: 520; font-size: 13px }
+#term-name { font-size: clamp(24px,1.95vw,32px); letter-spacing: -.045em; line-height: 1.13; margin: 9px 0 12px }
+#aliases { color: var(--muted); margin-top: 11px; font-size: 13px }
+#aliases strong { font-weight: 600 }
+#metrics { display: flex; gap: 4px 14px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--muted) }
+#metrics:empty { display: none }
+#geometry h3 { display: flex; justify-content: space-between; align-items: center }
+#kind { font-weight: 400; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 5px }
+#kind .icon { width: 15px }
+dl { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; margin-top: 10px }
+dl div { border-radius: 6px; background: #f4f6fa; padding: 7px 9px }
+dt { color: var(--muted); font-size: 12px }
+dd { font: 13px/1.6 var(--mono); color: var(--ink); margin-top: 1px }
+ul { padding-left: 18px }
+li+li { margin-top: 6px }
+li::marker { color: #5c6f8a }
+#props { padding: 0; list-style: none }
+#props li { border-left: 2px solid #acbff7; padding: 1px 0 1px 10px; font: 13px/1.5 var(--mono); color: #2b4368 }
+.foot { padding: 15px 19px; gap: 9px; border-top: 1px solid var(--rule); margin-top: auto }
+.primary { background: var(--accent); color: #fff; min-height: 42px; font-weight: 600; flex: 1; box-shadow: 0 1px 3px #193ea621 }
+.primary:enabled:hover { background: #183ebf }
+.primary:enabled:active { transform: scale(.98) }
+.primary:disabled { color: white; background: #687995 }
+.primary kbd { color: white; background: #ffffff12; border-color: #ffffff6b; margin-left: 4px }
+#info #preview { width: 42px; height: 42px; border-color: #cdd5e1 }
+#toast { position: fixed; z-index: 6; left: 50%; bottom: 70px; transform: translateX(-50%); padding: 10px 17px; color: white; border-radius: 8px; background: #182641; box-shadow: 0 4px 12px #152b5521; max-width: 92vw; width: max-content; overflow-wrap: anywhere; pointer-events: none }
+#toast:empty { display: none }
+dialog { color: inherit; width: min(440px,94vw); max-height: 90dvh; padding: 0; border: none; box-shadow: 0 16px 60px #08173530; border-radius: 14px }
+dialog::backdrop { background: #0a1b3e55 }
+dialog .panel-head { padding: 12px 18px; border-bottom: 1px solid var(--rule) }
+.dialog-body { padding: 18px 21px 22px; font-size: 14px }
+.keys { display: flex; align-items: center; gap: 6px; padding-block: 6px }
+.keys span { margin-right: auto }
+#snippet { width: min(565px,94vw) }
+#text { display: block; width: 100%; height: min(330px,42dvh); font: 14px/1.6 var(--mono); background: #f5f7fa; padding: 12px; margin: 12px 0; border: 1px solid var(--rule); border-radius: 6px; resize: vertical }
+#splash { max-width: 440px; margin: 22vh auto; padding: 28px; text-align: center }
+#splash h2 { font-size: 25px; margin-bottom: 12px }
+#splash p { color: var(--muted); overflow-wrap: anywhere }
+#drawer { width: min(380px,95vw); height: 100%; height: 100dvh; max-height: 100dvh; max-width: none; border-radius: 0; margin: 0 }
+#drawer aside { height: 100% }
+#drawer .dismiss { display: inline-flex }
+#drawer .panel-head { padding-block: 10px }
+@media (max-width: 1050px) {
+  .workspace { grid-template-columns: minmax(0,1fr) 308px }
+  .workspace > #index { display: none }
+  #open-index { display: inline-flex; border-color: var(--rule); margin-right: auto }
+  main { border-left: 0 }
+  header { padding-inline: 13px; gap: 10px }
+  h1 { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; padding: 0 }
+}
+@media (max-width: 740px) {
+  .workspace { grid-template-columns: minmax(0,1fr) }
+  .workspace > #info, .brand span, #help span, #outlines .icon { display: none }
+  #help, #open-index, #parent, #root { height: 40px }
+  header { height: 57px; gap: 6px; padding-inline: 10px }
+  .brand { margin-right: 6px }
+  #outlines { padding: 10px 8px }
+  #outlines::before { right: 23px }
+  #help { padding: 9px }
+  .toolbar { inset: 10px 9px auto }
+  #resolution { font-size: 11px; gap: 2px }
+  #resolution .icon { display: none }
+  .tools button { height: 36px }
+  .path { padding: 5px 9px; gap: 5px }
+  #crumbs { scrollbar-width: none }
+  #crumbs button { min-height: 34px }
+  main { border: 0 }
+  #compact { display: flex; gap: 5px; padding: 7px 10px max(7px, env(safe-area-inset-bottom)); border-top: 1px solid var(--rule) }
+  #expand { flex: 1; min-width: 0; justify-content: start; text-align: left; padding: 5px }
+  #expand .icon { margin-left: auto }
+  #expand small { color: var(--muted); display: block; margin-bottom: 2px }
+  #compact .primary { flex: none }
+  #drawer:has(#info) { margin: auto 0 0; width: 100%; height: 80dvh; border-radius: 14px 14px 0 0 }
+  #drawer #info .square { width: 39px; height: 39px }
+  #groups .term, .group-title { min-height: 44px }
+  .search { min-height: 44px; font-size: 16px }
+}
+@media (max-height: 500px) {
+  header { height: 46px }
+  #hint { display: none }
+  .toolbar { inset: 4px 6px auto }
+  .path { padding-block: 1px }
+  #compact { padding-block: 2px }
+  #expand small { display: none }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="i-keyboard" d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/>
+    <path id="i-layers" d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+    <path id="i-list" d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/>
+    <path id="i-search" d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5"/>
+    <path id="i-plus" d="M4 12h16M12 4v16"/>
+    <path id="i-minus" d="M4 12h16"/>
+    <path id="i-fit" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M8 8h8v8H8z"/>
+    <path id="i-dim" d="M3 5h18v14H3zM3 9h18M8 5v14"/>
+    <path id="i-up" d="m5 14 7-7 7 7"/>
+    <path id="i-down" d="m5 9 7 7 7-7"/>
+    <path id="i-prev" d="m15 6-6 6 6 6"/>
+    <path id="i-next" d="m9 6 6 6-6 6"/>
+    <path id="i-parent" d="M12 20V4m-7 7 7-7 7 7"/>
+    <path id="i-root" d="M12 21V8m-6 6 6-6 6 6M5 4h14"/>
+    <path id="i-copy" d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2Zm5-4V3H5q-2 0-2 2v10h1"/>
+    <path id="i-code" d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/>
+    <path id="i-close" d="m6 6 12 12M18 6 6 18"/>
+    <rect id="i-rect" x="4" y="5" width="16" height="14" rx="2"/>
+    <circle id="i-ellipse" cx="12" cy="12" r="8"/>
+    <path id="i-polygon" d="m12 3 9 7-4 10H7L3 10z"/>
+  </defs>
+</svg>
+<div id="splash" role="status">
+  <h2>Generate a board</h2>
+  <p>Run <code>scripts/build_board.py</code> with a board JSON and a local screenshot, then open the resulting HTML.</p>
+  <noscript>Enable JavaScript to inspect an embedded board.</noscript>
+</div>
+<div id="app" hidden>
+  <header>
+    <div class="brand">
+      <svg class="logo" width="30" height="32" viewBox="0 0 30 32" aria-hidden="true" fill="currentColor">
+        <path d="m15 1 15 8-15 8L0 9zM0 13l15 8 15-8v5l-15 8-15-8z"/>
+        <path d="m0 22 15 8 15-8v3l-15 7-15-7z" opacity=".6"/>
+      </svg>
+      <span>Vocabulary Board</span>
+    </div>
+    <h1 id="title" class="truncate"></h1>
+    <button id="open-index" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-list"/></svg>Terms</button>
+    <button id="outlines" aria-pressed="false" title="Toggle all matching outlines (O)">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Outlines
+    </button>
+    <button id="help" aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts (?)">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg><span>Shortcuts</span>
+    </button>
+  </header>
+  <div class="workspace">
+    <aside id="index" aria-labelledby="index-title">
+      <div class="panel-head">
+        <h2 id="index-title">Term index</h2><span class="mono" id="total" role="status"></span>
+        <button class="square dismiss" aria-label="Close term index"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="search" type="search" aria-label="Search terms, categories and aliases" placeholder="Search terms…" autocomplete="off" spellcheck="false">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <div class="scroll" id="groups"></div>
+      <div class="empty" id="empty" hidden><p>No matching terms</p><button id="reset">Clear search</button></div>
+    </aside>
+    <main>
+      <div id="viewport" tabindex="0" role="region" aria-label="Screenshot. Browse all regions in the term index. Use arrow keys to pan when zoomed.">
+        <div id="scene">
+          <img id="source" alt="" draggable="false">
+          <svg id="overlay" aria-hidden="true" preserveAspectRatio="none"></svg>
+          <i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i>
+        </div>
+        <div id="flag" aria-hidden="true"></div>
+        <div class="toolbar">
+          <span id="resolution" class="mono"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-dim"/></svg><span id="size"></span></span>
+          <div class="tools" role="group" aria-label="Zoom">
+            <button id="minus" class="square" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+            <output id="zoom" class="mono" aria-label="Zoom relative to fit">100%</output>
+            <button id="plus" class="square" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            <button id="fit" title="Fit image (0)"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-fit"/></svg>Fit</button>
+          </div>
+        </div>
+        <div id="hint"><span class="mouse">Hover to inspect · Click to copy</span><span class="touch">Tap to select · Zoom to pan</span></div>
+      </div>
+      <nav class="path" aria-label="Element hierarchy">
+        <button id="root" class="square" title="Select root (R)" aria-label="Select root"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-root"/></svg></button>
+        <button id="parent" title="Select parent (P)"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-parent"/></svg>Parent</button>
+        <div id="crumbs"></div>
+      </nav>
+    </main>
+    <aside id="info" aria-labelledby="info-title">
+      <div class="panel-head">
+        <h2 id="info-title">Inspector</h2><span id="serial" class="mono"></span>
+        <button id="previous" class="square" aria-label="Previous term" title="Previous term ([)"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <button id="next" class="square" aria-label="Next term" title="Next term (])"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button class="square dismiss" aria-label="Close inspector"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div id="details" class="scroll" tabindex="0" role="region" aria-label="Selected element details">
+        <section>
+          <div class="category"><span class="dot"></span><span id="category"></span></div>
+          <h3 id="term-name"></h3>
+          <p id="description"></p>
+          <p id="aliases"><strong>Also called</strong> <span></span></p>
+          <div id="metrics"></div>
+        </section>
+        <section id="geometry">
+          <h3>Bounds (px) <span id="kind"></span></h3>
+          <dl><div><dt>X</dt><dd></dd></div><div><dt>Y</dt><dd></dd></div><div><dt>Width</dt><dd></dd></div><div><dt>Height</dt><dd></dd></div></dl>
+        </section>
+        <section><h3>Purpose</h3><p id="purpose"></p></section>
+        <section><h3>Suggested properties</h3><ul id="props"></ul></section>
+        <section><h3>Engineering notes</h3><ul id="notes"></ul></section>
+      </div>
+      <p id="none" class="empty" hidden>Clear your search to inspect a region.</p>
+      <div class="foot">
+        <button id="copy" class="primary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy snippet<kbd>C</kbd></button>
+        <button id="preview" class="square" aria-label="Preview snippet" title="Preview snippet" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-code"/></svg></button>
+      </div>
+    </aside>
+  </div>
+  <div id="compact">
+    <button id="expand" aria-haspopup="dialog">
+      <span class="truncate"><small>Inspector</small><span id="short-name"></span></span>
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-up"/></svg>
+    </button>
+    <button class="primary" id="quick-copy"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>
+  </div>
+</div>
+<div id="tip" role="tooltip" hidden>
+  <div class="mono" id="tip-category"></div><strong id="tip-name"></strong><p id="tip-desc"></p>
+</div>
+<div id="announcement" role="status" class="sr"></div>
+<div id="toast" role="status"></div>
+<dialog id="drawer"></dialog>
+<dialog id="shortcuts" aria-labelledby="keys-title">
+  <div class="panel-head"><h2 id="keys-title">Keyboard shortcuts</h2>
+    <button class="square close" aria-label="Close shortcuts"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dialog-body">
+    <div class="keys"><span>Search the index</span><kbd>/</kbd></div>
+    <div class="keys"><span>Navigate terms in the index</span><kbd>↑</kbd><kbd>↓</kbd></div>
+    <div class="keys"><span>Select focused term</span><kbd>Enter</kbd></div>
+    <div class="keys"><span>Previous or next match</span><kbd>[</kbd><kbd>]</kbd></div>
+    <div class="keys"><span>Select parent or root</span><kbd>P</kbd><kbd>R</kbd></div>
+    <div class="keys"><span>Copy selected snippet</span><kbd>C</kbd></div>
+    <div class="keys"><span>Toggle all outlines</span><kbd>O</kbd></div>
+    <div class="keys"><span>Zoom out, in or fit</span><kbd>−</kbd><kbd>+</kbd><kbd>0</kbd></div>
+    <div class="keys"><span>Pan while canvas has focus</span><kbd>Arrows</kbd></div>
+    <div class="keys"><span>Clear search or dismiss</span><kbd>Esc</kbd></div>
+    <div class="keys"><span>Show shortcuts</span><kbd>?</kbd></div>
+  </div>
+</dialog>
+<dialog id="snippet" aria-labelledby="snippet-title">
+  <div class="panel-head"><h2 id="snippet-title">Agent snippet</h2>
+    <button class="square close" aria-label="Close snippet"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dialog-body">
+    <p id="instructions" role="status"></p>
+    <textarea id="text" aria-label="Agent snippet" readonly></textarea>
+    <button class="primary" id="retry">Copy snippet</button>
+  </div>
+</dialog>
+<script type="application/json" id="board-data">__UVB_BOARD_JSON__</script>
+<script type="text/plain" id="image-data">__UVB_IMAGE_DATA__</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const viewport = $('viewport'), overlay = $('overlay'), scene = $('scene'), search = $('search');
+const drawer = $('drawer'), snippet = $('snippet'), workspace = document.querySelector('.workspace');
+const node = (tag, content, cls) => {
+  const item = document.createElement(tag);
+  if (content != null) item.textContent = content;
+  if (cls) item.className = cls;
+  return item;
+};
+function graphic(tag, attrs) {
+  const shape = document.createElementNS(overlay.namespaceURI, tag);
+  for (const [key, value] of Object.entries(attrs)) shape.setAttribute(key, value);
+  return shape;
+}
+function icon(name) {
+  const svg = graphic('svg', { viewBox: '0 0 24 24', class: 'icon', 'aria-hidden': 'true' });
+  svg.append(graphic('use', { href: '#i-' + name }));
+  return svg;
+}
+async function load() {
+  const raw = $('board-data').textContent.trim();
+  if (raw.startsWith('__UVB_')) return;
+  $('splash').querySelector('h2').textContent = 'Opening board…';
+  $('splash').querySelector('p').textContent = 'Reading the embedded screenshot.';
+  const data = JSON.parse(raw);
+  const img = $('source');
+  img.alt = data.image.alt;
+  await new Promise((resolve, reject) => {
+    img.onload = resolve;
+    img.onerror = () => reject(new Error('The embedded screenshot could not be loaded.'));
+    img.src = $('image-data').textContent.trim();
+  });
+  if (img.naturalWidth !== data.image.width || img.naturalHeight !== data.image.height) {
+    throw new Error('Image dimensions differ. Apply any EXIF rotation before annotating.');
+  }
+  if (!data.elements.length) throw new Error('Add at least one region.');
+  $('splash').hidden = true;
+  $('app').hidden = false;
+  mount(data);
+}
+load().catch(error => {
+  $('app').hidden = true;
+  $('splash').hidden = false;
+  $('splash').querySelector('h2').textContent = 'Couldn’t open this board';
+  $('splash').querySelector('p').textContent = error.message + ' Validate the source and rebuild the HTML.';
+});
+
+function mount(board) {
+  const { width, height } = board.image;
+  const colors = ['#2959e3','#8b4ed0','#00866e','#c04e1e','#b43279','#22748e','#956612'];
+  const categories = new Map(board.categories.map((c, i) => [c.id, {
+    ...c, color: colors[i % colors.length], members: []
+  }]));
+  const fold = str => str.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  const regions = board.elements.map((item, i) => {
+    const group = categories.get(item.category);
+    const kind = item.shape?.type || 'rect';
+    const {x, y, width: w, height: h} = item.bounds;
+    let attrs = item.bounds, area = w * h;
+    if (kind === 'ellipse') {
+      attrs = {cx:x+w/2, cy:y+h/2, rx:w/2, ry:h/2};
+      area *= Math.PI / 4;
+    } else if (kind === 'polygon') {
+      const points = item.shape.points;
+      attrs = {points: points.join(' ')};
+      area = Math.abs(points.reduce((sum, [a, b], j) => {
+        const [c, d] = points[(j+1) % points.length];
+        return sum + a*d - b*c;
+      }, 0)) / 2;
+    }
+    const shape = graphic(kind, attrs);
+    shape.style.setProperty('--color', group.color);
+    overlay.append(shape);
+    const key = fold([item.name, item.id, group.name, ...(item.aliases || []), item.state].join(' '));
+    const region = { ...item, group, shape, kind, area, key, i, number: String(i+1).padStart(2, '0') };
+    group.members.push(region);
+    return region;
+  });
+  const byId = new Map(regions.map(r => [r.id, r]));
+  for (const r of regions) {
+    r.path = [r];
+    for (let p = byId.get(r.parentId); p; p = byId.get(p.parentId)) {
+      if (r.path.length >= 16) throw new Error('Invalid hierarchy.');
+      r.path.unshift(p);
+    }
+  }
+  // Paint order never decides the target. Resolve ties by depth, area, then last occurrence.
+  const priority = [...regions].sort((a,b) => b.path.length - a.path.length || a.area-b.area || b.i-a.i);
+  const ordered = Array.from(categories.values()).flatMap(g => g.members);
+  const narrow = matchMedia('(max-width: 1050px)');
+  const compact = matchMedia('(max-width: 740px)');
+  let matches = ordered, selected = null, hovered = null, highlighted = null;
+  let zoom = 1, offsetX = 0, offsetY = 0, fitWidth, fitHeight, centerX, centerY;
+  let drag = null, toastTimer;
+  document.title = board.title + ' · Vocabulary Board';
+  $('title').textContent = board.title;
+  $('title').title = [board.title, board.description].filter(Boolean).join(' — ');
+  $('size').textContent = `${width} × ${height} px`;
+  overlay.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+  // The SVG shares a single local coordinate system with the original raster.
+  function hit(clientX, clientY) {
+    const rect = overlay.getBoundingClientRect();
+    const x = (clientX - rect.left) * width / rect.width;
+    const y = (clientY - rect.top) * height / rect.height;
+    if (x < 0 || x > width || y < 0 || y > height) return null;
+    const point = new DOMPoint(x, y);
+    return priority.find(r => {
+      const b = r.bounds;
+      return r.matches && x >= b.x && y >= b.y && x <= b.x+b.width && y <= b.y+b.height &&
+        r.shape.isPointInFill(point);
+    }) || null;
+  }
+
+  function placeFlag() {
+    const flag = $('flag');
+    flag.hidden = !highlighted || !!hovered || zoom > 1 || !$('tip').hidden;
+    if (flag.hidden) return;
+    const b = highlighted.bounds;
+    flag.textContent = '#' + highlighted.number;
+    const left = scene.offsetLeft + fitWidth + 32;
+    if (left + flag.offsetWidth + 8 > viewport.clientWidth) { flag.hidden = true; return; }
+    const top = scene.offsetTop + (b.y + b.height/2) * fitHeight / height;
+    const gap = (width - b.x - b.width) * fitWidth / width;
+    flag.style.setProperty('--leader', (gap < 36 ? gap + 32 : 28) + 'px');
+    flag.style.left = left + 'px';
+    flag.style.top = top + 'px';
+  }
+  function paint() {
+    const next = hovered || selected;
+    if (highlighted !== next) {
+      highlighted?.shape.classList.remove('active');
+      highlighted?.row.classList.remove('preview');
+      highlighted = next;
+      if (next) {
+        overlay.append(next.shape);
+        next.shape.classList.add('active');
+        next.row.classList.add('preview');
+      }
+    }
+    placeFlag();
+  }
+  function clearHover() {
+    hovered = null;
+    $('tip').hidden = true;
+    viewport.classList.remove('over-target');
+    paint();
+  }
+  function tooltip(r, x, y, touch) {
+    const tip = $('tip');
+    if (tip.dataset.region !== r.id) {
+      tip.dataset.region = r.id;
+      $('tip-name').textContent = r.name;
+      $('tip-category').textContent = `#${r.number} · ${r.group.name}`;
+      $('tip-desc').textContent = r.description;
+    }
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const bounds = r.shape.getBoundingClientRect();
+    const right = Math.min(x+125, bounds.right) + 14;
+    const edge = Math.max(x-125, bounds.left) - w - 14;
+    const nextTo = right+w+7 < innerWidth ? right : edge;
+    const left = touch ? x - w/2 : nextTo;
+    const top = touch ? (y-h-40 > 0 ? y-h-40 : y+38) : (y+h+26 < innerHeight ? y+18 : y-h-18);
+    tip.style.left = Math.max(7, Math.min(innerWidth-w-7, left)) + 'px';
+    tip.style.top = Math.max(7, Math.min(innerHeight-h-7, top)) + 'px';
+  }
+  function preview(r, fromImage) {
+    hovered = r;
+    if (r && fromImage) revealRow(r);
+    if (r && !fromImage) revealRegion(r);
+    paint();
+  }
+
+  // Keep enough margin to reach every edge even when zoomed in behind the toolbar.
+  const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
+  function layout() {
+    const w = viewport.clientWidth, h = viewport.clientHeight;
+    const top = innerHeight <= 500 ? 52 : 71;
+    const bottom = innerHeight <= 500 ? 16 : 56;
+    const scale = Math.min(Math.max(1,w-(compact.matches ? 36 : 76))/width, Math.max(1,h-top-bottom)/height);
+    fitWidth = width*scale;
+    fitHeight = height*scale;
+    centerX = w/2;
+    centerY = (h+top-bottom)/2;
+    offsetX = clamp(offsetX, Math.max(0,(fitWidth*zoom-w)/2+18));
+    offsetY = clamp(offsetY, Math.max(0,(fitHeight*zoom-h+top+bottom)/2));
+    scene.style.width = fitWidth*zoom + 'px';
+    scene.style.height = fitHeight*zoom + 'px';
+    scene.style.left = (centerX+offsetX-fitWidth*zoom/2) + 'px';
+    scene.style.top = (centerY+offsetY-fitHeight*zoom/2) + 'px';
+    $('zoom').textContent = Math.round(zoom*100) + '%';
+    $('minus').disabled = zoom <= 1;
+    $('plus').disabled = zoom >= 12;
+    viewport.classList.toggle('can-pan', zoom > 1);
+    $('hint').hidden = zoom > 1;
+    $('resolution').style.visibility = zoom > 1 ? 'hidden' : '';
+    placeFlag();
+  }
+  function revealRegion(r) {
+    if (zoom <= 1) return;
+    const b = r.bounds;
+    const dx = ((b.x+b.width/2)/width - .5)*fitWidth*zoom;
+    const dy = ((b.y+b.height/2)/height - .5)*fitHeight*zoom;
+    if (Math.abs(dx+offsetX) + b.width*fitWidth*zoom/width/2 > centerX-12) offsetX = -dx;
+    if (Math.abs(dy+offsetY) + b.height*fitHeight*zoom/height/2 > centerY-67) offsetY = -dy;
+    layout();
+  }
+  function changeZoom(value, x=centerX, y=centerY) {
+    clearHover();
+    const next = Math.max(1, Math.min(12,value));
+    const ratio = next/zoom;
+    offsetX = next === 1 ? 0 : offsetX*ratio+(x-centerX)*(1-ratio);
+    offsetY = next === 1 ? 0 : offsetY*ratio+(y-centerY)*(1-ratio);
+    zoom = next;
+    layout();
+  }
+  $('fit').onclick = () => changeZoom(1);
+  $('plus').onclick = () => changeZoom(zoom*1.25);
+  $('minus').onclick = () => changeZoom(zoom/1.25);
+  new ResizeObserver(() => { clearHover(); layout(); }).observe(viewport);
+  viewport.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.metaKey || event.target.closest('.tools')) return;
+    event.preventDefault();
+    const rect = viewport.getBoundingClientRect();
+    const delta = event.deltaY * (event.deltaMode ? 16 : 1);
+    changeZoom(zoom * Math.exp(clamp(-delta/400,.3)), event.clientX-rect.left, event.clientY-rect.top);
+  }, {passive: false});
+
+  function expand(group, open) {
+    group.list.hidden = !open;
+    group.heading.setAttribute('aria-expanded', String(open));
+  }
+  function revealRow(r) {
+    expand(r.group, true);
+    const list = $('groups');
+    if (!list.clientHeight) return;
+    const outer = list.getBoundingClientRect(), inner = r.row.getBoundingClientRect();
+    if (inner.top < outer.top+39 || inner.bottom > outer.bottom)
+      list.scrollTop += inner.top - outer.top - list.clientHeight/2;
+  }
+  function showIndex() {
+    if (narrow.matches) openDrawer($('index'));
+    if (selected) revealRow(selected);
+  }
+  function choose(r) {
+    if (drawer.open && drawer.contains($('index'))) closeDrawer();
+    select(r);
+    if (document.activeElement === search) r.row.focus();
+  }
+  for (const group of categories.values()) {
+    const section = node('section', null, 'group');
+    const heading = node('button', null, 'group-title');
+    const count = node('span', null, 'quantity');
+    const list = node('div');
+    section.style.setProperty('--color', group.color);
+    heading.append(node('span',null,'dot'), node('span',group.name,'truncate'), count, icon('down'));
+    list.id = 'group-' + group.id;
+    heading.setAttribute('aria-controls', list.id);
+    heading.title = group.name;
+    heading.onclick = () => expand(group, list.hidden);
+    Object.assign(group, {section, heading, list, count});
+    const counts = new Map();
+    for (const r of group.members) counts.set(r.name,(counts.get(r.name) || 0)+1);
+    for (const r of group.members) {
+      const row = node('button', null, 'term');
+      row.append(icon(r.kind), node('span',r.name,'truncate'));
+      if (counts.get(r.name) > 1) row.append(node('small',r.id,'truncate'));
+      row.append(node('span',r.number,'mono'));
+      row.title = r.name + ' · ' + r.description;
+      row.setAttribute('aria-label', `${r.name}, ${r.number}. ${r.description}`);
+      row.onpointerenter = e => { if (e.pointerType !== 'touch') preview(r,false); };
+      row.onpointerleave = clearHover;
+      row.onfocus = () => { if (row.matches(':focus-visible')) preview(r,false); };
+      row.onblur = clearHover;
+      row.onclick = () => choose(r);
+      list.append(row);
+      r.row = row;
+    }
+    section.append(heading, list);
+    $('groups').append(section);
+  }
+
+  function filter(preferred = selected) {
+    const words = fold(search.value).split(/\s+/);
+    for (const r of regions) {
+      r.matches = words.every(word => r.key.includes(word));
+      r.row.hidden = !r.matches;
+      r.shape.classList.toggle('match',r.matches);
+    }
+    matches = ordered.filter(r => r.matches);
+    for (const group of categories.values()) {
+      const count = group.members.filter(r => r.matches).length;
+      group.count.textContent = count;
+      group.section.hidden = !count;
+      expand(group,true);
+    }
+    $('total').textContent = matches.length === regions.length ? regions.length : `${matches.length} / ${regions.length}`;
+    $('empty').hidden = !!matches.length;
+    $('groups').hidden = !matches.length;
+    $('groups').scrollTop = 0;
+    select(preferred?.matches ? preferred : matches[0]);
+  }
+  search.oninput = () => filter();
+  $('reset').onclick = () => { search.value = ''; filter(); search.focus(); };
+  search.onkeydown = e => {
+    if (e.key === 'ArrowDown' && matches.length) {
+      e.preventDefault();
+      revealRow(matches[0]);
+      matches[0].row.focus();
+    }
+    if (e.key === 'Enter' && !e.isComposing && matches.length) {
+      e.preventDefault();
+      choose(matches[0]);
+    }
+  };
+  $('groups').onkeydown = e => {
+    const rows = matches.filter(r => !r.group.list.hidden);
+    const i = rows.findIndex(r => r.row === e.target);
+    if (i < 0) return;
+    const target = {ArrowDown:i+1, ArrowUp:i-1, Home:0, End:rows.length-1}[e.key];
+    if (target == null) return;
+    e.preventDefault();
+    rows[target]?.row.focus();
+  };
+  function section(id, values) {
+    const list = $(id);
+    list.parentElement.hidden = !values?.length;
+    list.replaceChildren(...(values || []).map(item => node('li',item)));
+  }
+  function select(r, reveal = true) {
+    if (r && !r.matches) {
+      search.value = '';
+      filter(r);
+      return;
+    }
+    selected?.row.removeAttribute('aria-current');
+    selected = r || null;
+    clearHover();
+    const i = matches.indexOf(r);
+    $('crumbs').replaceChildren();
+    $('root').disabled = $('parent').disabled = !r?.parentId;
+    $('previous').disabled = i <= 0;
+    $('next').disabled = i < 0 || i >= matches.length-1;
+    for (const id of ['copy','preview','quick-copy','expand']) $(id).disabled = !r;
+    $('none').hidden = !!r;
+    $('details').hidden = !r;
+    $('serial').textContent = r ? '#' + r.number : '';
+    $('short-name').textContent = r?.name || 'No matching terms';
+    if (!r) return;
+    r.row.setAttribute('aria-current','true');
+    revealRow(r);
+    if (reveal) revealRegion(r);
+    $('announcement').textContent = `Selected ${r.name}, ${r.group.name}, number ${r.number}`;
+    $('details').style.setProperty('--color',r.group.color);
+    $('term-name').textContent = r.name;
+    $('category').textContent = r.group.name;
+    $('description').textContent = r.description;
+    $('aliases').hidden = !r.aliases;
+    $('aliases').lastElementChild.textContent = r.aliases?.join(', ') || '';
+    $('metrics').replaceChildren();
+    if (r.state) $('metrics').append(node('span',r.state));
+    if (r.confidence != null) $('metrics').append(node('span',Math.round(100*r.confidence)+'% confidence'));
+    const names = { rect:'Rectangle', ellipse:'Ellipse', polygon:'Polygon' };
+    $('kind').replaceChildren(icon(r.kind),names[r.kind]);
+    $('geometry').querySelectorAll('dd').forEach((dd,j) => {
+      dd.textContent = r.bounds[['x','y','width','height'][j]];
+    });
+    $('purpose').parentElement.hidden = !r.purpose;
+    $('purpose').textContent = r.purpose || '';
+    section('props',r.suggestedProperties);
+    section('notes',r.notes);
+    $('details').scrollTop = 0;
+    r.path.forEach((ancestor,j) => {
+      const btn = node('button',ancestor.name);
+      if (j) $('crumbs').append(icon('next'));
+      if (r === ancestor) btn.setAttribute('aria-current','location');
+      btn.onclick = () => { select(ancestor); $('crumbs').lastElementChild.focus(); };
+      $('crumbs').append(btn);
+    });
+    $('crumbs').scrollLeft = $('crumbs').scrollWidth;
+  }
+  function step(direction) {
+    const next = matches[matches.indexOf(selected)+direction];
+    if (next) select(next);
+  }
+  $('previous').onclick = () => step(-1);
+  $('next').onclick = () => step(1);
+  $('parent').onclick = () => { if (selected?.parentId) select(byId.get(selected.parentId)); };
+  $('root').onclick = () => { if (selected) select(selected.path[0]); };
+  $('crumbs').onscroll = () => {
+    $('crumbs').style.maskImage = $('crumbs').scrollLeft > 0 ? 'linear-gradient(to right, transparent, black 18px)' : '';
+  };
+  $('outlines').onclick = () => {
+    const all = overlay.classList.toggle('all');
+    $('outlines').setAttribute('aria-pressed',String(all));
+  };
+
+  // Pointer capture covers drags that end outside the canvas. A cancelled or
+  // multi-touch gesture must never fall through to a clipboard write.
+  viewport.onpointerdown = e => {
+    if (!e.isPrimary) { drag = null; return; }
+    if (e.button !== 0 || e.target.closest('.tools')) return;
+    clearHover();
+    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, left:offsetX, top:offsetY, moved:false};
+    viewport.setPointerCapture(e.pointerId);
+  };
+  viewport.onpointermove = e => {
+    if (drag) {
+      if (drag.id !== e.pointerId) return;
+      const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+      if (!drag.moved && Math.hypot(dx,dy) < 5) return;
+      drag.moved = true;
+      if (zoom > 1) {
+        viewport.classList.add('panning');
+        offsetX = drag.left + dx;
+        offsetY = drag.top + dy;
+        layout();
+      }
+      return;
+    }
+    if (e.pointerType === 'touch') return;
+    const r = !e.target.closest('.tools') && hit(e.clientX,e.clientY);
+    if (!r) { clearHover(); return; }
+    if (r !== hovered || $('tip').hidden) {
+      viewport.classList.add('over-target');
+      preview(r,true);
+    }
+    tooltip(r,e.clientX,e.clientY,false);
+  };
+  viewport.onpointerleave = e => { if (e.pointerType !== 'touch') clearHover(); };
+  viewport.onlostpointercapture = e => {
+    if (e.pointerId === drag?.id) drag = null;
+    viewport.classList.remove('panning');
+  };
+  viewport.onpointerup = e => {
+    if (e.pointerId !== drag?.id) return;
+    const {moved,x,y} = drag;
+    drag = null;
+    if (moved || Math.hypot(e.clientX-x,e.clientY-y) >= 5) return;
+    const r = hit(e.clientX,e.clientY);
+    if (!r) return;
+    select(r,false);
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+      tooltip(r,e.clientX,e.clientY,true);
+      placeFlag();
+    } else copy(r);
+  };
+  document.addEventListener('pointerdown', e => {
+    if (!viewport.contains(e.target) || e.target.closest('.tools')) clearHover();
+  }, true);
+
+  function snippetText(r) {
+    const {x,y,width:w,height:h} = r.bounds;
+    return [
+      `Implement the ${r.name} in “${board.title}”.`,
+      `Path: ${r.path.map(p => p.name).join(' > ')}`,
+      `Region: ${r.id} (${r.group.name})`,
+      `Source: ${width} × ${height} px. Bounds: x=${x}, y=${y}, width=${w}, height=${h} px (${r.kind}).`,
+      r.kind === 'polygon' && 'Vertices (px): ' + r.shape.getAttribute('points'),
+      r.description,
+      r.state && 'State: ' + r.state,
+      r.purpose && 'Purpose: ' + r.purpose,
+      r.confidence != null && `Identification confidence: ${Math.round(100*r.confidence)}%`,
+      r.suggestedProperties && 'Suggested properties:\n- ' + r.suggestedProperties.join('\n- '),
+      r.notes && 'Engineering notes:\n- ' + r.notes.join('\n- ')
+    ].filter(Boolean).join('\n');
+  }
+  function openSnippet(r, failed = false) {
+    $('text').value = snippetText(r);
+    $('instructions').textContent = failed
+      ? 'Clipboard unavailable. Copy the selected text with Ctrl+C, ⌘C or the touch menu.'
+      : 'Review the text before pasting it into your coding agent.';
+    if (!snippet.open) snippet.showModal();
+    if (failed) { $('text').focus(); $('text').select(); }
+  }
+  function legacyCopy(value) {
+    const previous = document.activeElement;
+    const field = node('textarea');
+    field.value = value;
+    field.readOnly = true;
+    field.className = 'sr';
+    (document.querySelector('dialog[open]#snippet') || document.querySelector('dialog[open]') || document.body).append(field);
+    try {
+      field.focus({preventScroll:true});
+      field.select();
+      return document.execCommand('copy');
+    } catch { return false; }
+    finally { field.remove(); previous?.focus({preventScroll:true}); }
+  }
+  async function copy(r) {
+    if (!r) return;
+    $('toast').textContent = '';
+    const value = snippetText(r);
+    try { await navigator.clipboard.writeText(value); }
+    catch {
+      if (!legacyCopy(value)) { openSnippet(r,true); return; }
+    }
+    if (snippet.open) snippet.close();
+    const toast = $('toast');
+    (drawer.open ? drawer : document.body).append(toast);
+    toast.textContent = 'Copied · ' + r.name;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.textContent = ''; },2400);
+  }
+  $('retry').onclick = $('quick-copy').onclick = $('copy').onclick = () => copy(selected);
+  $('preview').onclick = () => openSnippet(selected);
+
+  function openDrawer(panel) {
+    clearHover();
+    drawer.prepend(panel);
+    drawer.setAttribute('aria-labelledby',panel.getAttribute('aria-labelledby'));
+    drawer.showModal();
+  }
+  function closeDrawer() {
+    drawer.close();
+    workspace.prepend($('index'));
+    workspace.append($('info'));
+    document.body.append($('toast'));
+  }
+  drawer.oncancel = e => { e.preventDefault(); closeDrawer(); };
+  for (const query of [narrow,compact]) query.onchange = () => { if (drawer.open) closeDrawer(); };
+  $('open-index').onclick = showIndex;
+  $('expand').onclick = () => openDrawer($('info'));
+  $('help').onclick = () => $('shortcuts').showModal();
+  document.querySelectorAll('.dismiss').forEach(btn => { btn.onclick = closeDrawer; });
+  document.querySelectorAll('.close').forEach(btn => { btn.onclick = () => btn.closest('dialog').close(); });
+  document.querySelectorAll('dialog').forEach(dialog => {
+    dialog.onclick = e => {
+      if (e.target !== dialog) return;
+      const b = dialog.getBoundingClientRect();
+      if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
+        dialog === drawer ? closeDrawer() : dialog.close();
+    };
+  });
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing || snippet.open || $('shortcuts').open) return;
+    if (e.key === 'Escape') {
+      clearHover();
+      if (search.value && (!drawer.open || drawer.contains(search))) {
+        e.preventDefault();
+        $('reset').click();
+      } else if (!drawer.open && e.target === search) search.blur();
+      return;
+    }
+    if (e.target === search || drawer.open) return;
+    const key = e.key.toLowerCase();
+    const commands = {
+      '/': () => { showIndex(); search.focus(); search.select(); },
+      '?': () => $('help').click(),
+      'o': () => $('outlines').click(),
+      'c': () => copy(selected),
+      'p': () => $('parent').click(),
+      'r': () => $('root').click(),
+      '[': () => step(-1), ']': () => step(1),
+      '0': () => changeZoom(1), '-': () => $('minus').click(),
+      '+': () => $('plus').click(), '=': () => $('plus').click()
+    };
+    if (Object.hasOwn(commands,key)) {
+      e.preventDefault();
+      clearHover();
+      commands[key]();
+    } else if (e.target === viewport && zoom > 1 && key.startsWith('arrow')) {
+      e.preventDefault();
+      clearHover();
+      if (key === 'arrowright') offsetX -= 52;
+      if (key === 'arrowleft') offsetX += 52;
+      if (key === 'arrowdown') offsetY -= 52;
+      if (key === 'arrowup') offsetY += 52;
+      layout();
+    }
+  });
+  layout();
+  filter(byId.get(board.initialSelection) || regions[0]);
+}
+</script>
+</body>
+</html>

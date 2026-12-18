@@ -1,0 +1,782 @@
+{
+  "version": 1,
+  "title": "Ridgeway Loop · Trail booking",
+  "description": "Choose a departure time and target pace for a group trail run. The screen uses two source pixels per point.",
+  "initialSelection": "start-time",
+  "image": {
+    "path": "sample-ui.png",
+    "width": 804,
+    "height": 1748,
+    "alt": "Ridgeway Loop trail run booking sheet over a mountain sunrise. Six spots remain for Saturday, June 13. The 08:30 start and a pace of 6:00 per kilometre are selected."
+  },
+  "categories": [
+    {"id": "controls", "name": "Controls"},
+    {"id": "overlays", "name": "Overlays"},
+    {"id": "layout", "name": "Layout"},
+    {"id": "actions", "name": "Actions"},
+    {"id": "navigation", "name": "Navigation"},
+    {"id": "mobile", "name": "Mobile"},
+    {"id": "accessibility", "name": "Accessibility"},
+    {"id": "forms", "name": "Forms"},
+    {"id": "typography", "name": "Typography"},
+    {"id": "data-display", "name": "Data Display"},
+    {"id": "icons", "name": "Icons"}
+  ],
+  "elements": [
+    {
+      "id": "booking",
+      "parentId": null,
+      "name": "Screen",
+      "category": "layout",
+      "aliases": ["App screen", "Page"],
+      "description": "A trail booking view with a route illustration and a reservation sheet.",
+      "purpose": "Review the route and reserve a place.",
+      "bounds": {"x": 0, "y": 0, "width": 804, "height": 1748},
+      "suggestedProperties": [
+        "402 × 874 pt viewport",
+        "2× display scale",
+        "Edge-to-edge artwork"
+      ]
+    },
+    {
+      "id": "landscape",
+      "parentId": "booking",
+      "name": "Hero Image",
+      "category": "layout",
+      "aliases": ["Feature image", "Cover image"],
+      "description": "A full-width mountain sunrise introduces the trail.",
+      "purpose": "Give the route a recognizable visual identity.",
+      "bounds": {"x": 0, "y": 0, "width": 804, "height": 648},
+      "shape": {
+        "type": "polygon",
+        "points": [
+          [0, 0],
+          [804, 0],
+          [804, 648],
+          [802, 631],
+          [795, 616],
+          [785, 603],
+          [772, 593],
+          [757, 586],
+          [740, 584],
+          [64, 584],
+          [47, 586],
+          [32, 593],
+          [19, 603],
+          [9, 616],
+          [2, 631],
+          [0, 648]
+        ]
+      },
+      "suggestedProperties": [
+        "Crop to fill",
+        "Keep the sun above the sheet",
+        "Decorative image semantics"
+      ]
+    },
+    {
+      "id": "sky-scrim",
+      "parentId": "landscape",
+      "name": "Backdrop Scrim",
+      "category": "overlays",
+      "aliases": ["Dimming layer", "Gradient scrim"],
+      "description": "A dark fade covers the sky behind the status and navigation controls.",
+      "purpose": "Maintain contrast over the illustration.",
+      "bounds": {"x": 0, "y": 0, "width": 804, "height": 224},
+      "suggestedProperties": [
+        "Top opacity 47%",
+        "Fade to transparent over 112 pt",
+        "Ignore pointer input"
+      ]
+    },
+    {
+      "id": "system-status",
+      "parentId": "landscape",
+      "name": "Status Bar",
+      "category": "mobile",
+      "aliases": ["System status bar"],
+      "description": "The time sits opposite the signal, Wi-Fi and battery indicators.",
+      "purpose": "Keep device status visible over the artwork.",
+      "bounds": {"x": 0, "y": 0, "width": 804, "height": 92},
+      "suggestedProperties": [
+        "Light foreground",
+        "Use system insets"
+      ]
+    },
+    {
+      "id": "back",
+      "parentId": "landscape",
+      "name": "Back Button",
+      "category": "navigation",
+      "aliases": ["Back control"],
+      "description": "A left arrow on a circular surface returns to the previous view.",
+      "purpose": "Leave the booking flow.",
+      "bounds": {"x": 40, "y": 108, "width": 84, "height": 84},
+      "shape": {
+        "type": "ellipse"
+      },
+      "suggestedProperties": [
+        "Accessible name “Back”",
+        "Mirror for right-to-left layouts",
+        "44 pt minimum hit width"
+      ]
+    },
+    {
+      "id": "save",
+      "parentId": "landscape",
+      "name": "Icon Button",
+      "category": "actions",
+      "aliases": ["Bookmark button", "Icon-only button"],
+      "description": "An outlined bookmark appears in the top-right corner.",
+      "purpose": "Save the trail for later.",
+      "bounds": {"x": 680, "y": 108, "width": 84, "height": 84},
+      "shape": {
+        "type": "ellipse"
+      },
+      "state": "Unsaved",
+      "suggestedProperties": [
+        "Accessible name “Save trail”",
+        "Expose toggle state",
+        "Fill the glyph when saved"
+      ]
+    },
+    {
+      "id": "booking-sheet",
+      "parentId": "booking",
+      "name": "Bottom Sheet",
+      "category": "overlays",
+      "aliases": ["Persistent sheet", "Booking sheet"],
+      "description": "A raised surface contains the route and reservation controls.",
+      "purpose": "Keep booking options in reach while preserving the route context.",
+      "bounds": {"x": 0, "y": 584, "width": 804, "height": 1164},
+      "shape": {
+        "type": "polygon",
+        "points": [
+          [0, 648],
+          [2, 631],
+          [9, 616],
+          [19, 603],
+          [32, 593],
+          [47, 586],
+          [64, 584],
+          [740, 584],
+          [757, 586],
+          [772, 593],
+          [785, 603],
+          [795, 616],
+          [802, 631],
+          [804, 648],
+          [804, 1748],
+          [0, 1748]
+        ]
+      },
+      "state": "Open",
+      "suggestedProperties": [
+        "Anchor to bottom edge",
+        "32 pt top radii",
+        "24 pt horizontal padding"
+      ]
+    },
+    {
+      "id": "grip",
+      "parentId": "booking-sheet",
+      "name": "Bottom Sheet Drag Handle",
+      "category": "overlays",
+      "aliases": ["Sheet grabber", "Drag indicator"],
+      "description": "A short rounded grip is centred above the sheet content.",
+      "purpose": "Signal that the sheet can move.",
+      "bounds": {"x": 358, "y": 608, "width": 88, "height": 10},
+      "suggestedProperties": [
+        "44 × 5 pt visible grip",
+        "12 pt top offset",
+        "Offer a tap alternative"
+      ]
+    },
+    {
+      "id": "activity",
+      "parentId": "booking-sheet",
+      "name": "Eyebrow",
+      "category": "typography",
+      "aliases": ["Overline", "Kicker"],
+      "description": "The uppercase “Trail run” label sits above the route name.",
+      "purpose": "Identify the activity before the title.",
+      "bounds": {"x": 48, "y": 656, "width": 214, "height": 44},
+      "suggestedProperties": [
+        "12 pt semibold or heavier",
+        "1.25 pt tracking"
+      ]
+    },
+    {
+      "id": "mountains",
+      "parentId": "activity",
+      "name": "Leading Icon",
+      "category": "icons",
+      "aliases": ["Prefix icon"],
+      "description": "Twin peaks precede the activity label.",
+      "purpose": "Reinforce the trail category.",
+      "bounds": {"x": 48, "y": 656, "width": 44, "height": 44},
+      "suggestedProperties": [
+        "22 pt icon frame",
+        "Inherit label colour",
+        "Hide redundant glyph from assistive technology"
+      ]
+    },
+    {
+      "id": "availability",
+      "parentId": "booking-sheet",
+      "name": "Pill Badge",
+      "category": "data-display",
+      "aliases": ["Status pill", "Availability badge"],
+      "description": "A green capsule reports six remaining spots.",
+      "purpose": "Show capacity before a reservation.",
+      "bounds": {"x": 549, "y": 652, "width": 207, "height": 52},
+      "shape": {
+        "type": "polygon",
+        "points": [
+          [549, 678],
+          [551, 668],
+          [557, 660],
+          [565, 654],
+          [575, 652],
+          [730, 652],
+          [740, 654],
+          [748, 660],
+          [754, 668],
+          [756, 678],
+          [754, 688],
+          [748, 696],
+          [740, 702],
+          [730, 704],
+          [575, 704],
+          [565, 702],
+          [557, 696],
+          [551, 688]
+        ]
+      },
+      "state": "6 spots left",
+      "suggestedProperties": [
+        "26 pt height",
+        "10 pt leading inset",
+        "Announce count changes"
+      ]
+    },
+    {
+      "id": "route-name",
+      "parentId": "booking-sheet",
+      "name": "Heading",
+      "category": "typography",
+      "aliases": ["Route title", "Headline"],
+      "description": "Ridgeway Loop is the most prominent text on the sheet.",
+      "purpose": "Identify the run being booked.",
+      "bounds": {"x": 46, "y": 710, "width": 482, "height": 88},
+      "suggestedProperties": [
+        "36 pt bold",
+        "44 pt line height",
+        "Allow long titles to wrap"
+      ]
+    },
+    {
+      "id": "route-stats",
+      "parentId": "booking-sheet",
+      "name": "Supporting Text",
+      "category": "typography",
+      "aliases": ["Metadata row", "Secondary text"],
+      "description": "The route spans 8.4 km, climbs 320 m and has moderate difficulty.",
+      "purpose": "Help runners assess the course.",
+      "bounds": {"x": 48, "y": 812, "width": 637, "height": 44},
+      "suggestedProperties": [
+        "15 pt medium",
+        "Include units",
+        "Group each value with its icon"
+      ]
+    },
+    {
+      "id": "date",
+      "parentId": "booking-sheet",
+      "name": "Card",
+      "category": "layout",
+      "aliases": ["Date card", "Schedule card"],
+      "description": "A bordered card groups the current date with a calendar and chevron.",
+      "purpose": "Open the schedule to choose a different date.",
+      "bounds": {"x": 48, "y": 900, "width": 708, "height": 108},
+      "shape": {
+        "type": "polygon",
+        "points": [
+          [48, 928],
+          [52, 914],
+          [62, 904],
+          [76, 900],
+          [728, 900],
+          [742, 904],
+          [752, 914],
+          [756, 928],
+          [756, 980],
+          [752, 994],
+          [742, 1004],
+          [728, 1008],
+          [76, 1008],
+          [62, 1004],
+          [52, 994],
+          [48, 980]
+        ]
+      },
+      "suggestedProperties": [
+        "14 pt corner radius",
+        "1 pt border",
+        "Make the full card actionable"
+      ]
+    },
+    {
+      "id": "calendar",
+      "parentId": "date",
+      "name": "Leading Icon",
+      "category": "icons",
+      "aliases": ["Calendar glyph"],
+      "description": "A calendar precedes the selected date.",
+      "purpose": "Identify the date field at a glance.",
+      "bounds": {"x": 80, "y": 932, "width": 44, "height": 44},
+      "suggestedProperties": [
+        "22 pt icon frame",
+        "11 pt gap before date"
+      ]
+    },
+    {
+      "id": "date-value",
+      "parentId": "date",
+      "name": "Value Label",
+      "category": "controls",
+      "aliases": ["Date readout"],
+      "description": "The booking date reads “Saturday, June 13”.",
+      "purpose": "Confirm the day before selecting a time.",
+      "bounds": {"x": 146, "y": 935, "width": 262, "height": 38},
+      "suggestedProperties": [
+        "Localize date order",
+        "Include weekday",
+        "16 pt medium"
+      ]
+    },
+    {
+      "id": "date-disclosure",
+      "parentId": "date",
+      "name": "Disclosure Indicator",
+      "category": "navigation",
+      "aliases": ["Disclosure chevron", "Detail indicator"],
+      "description": "A right-facing chevron marks the date card as navigable.",
+      "purpose": "Suggest additional date choices.",
+      "bounds": {"x": 684, "y": 934, "width": 40, "height": 40},
+      "suggestedProperties": [
+        "20 pt icon frame",
+        "Inherit the card action",
+        "Mirror with reading direction"
+      ]
+    },
+    {
+      "id": "start-label",
+      "parentId": "booking-sheet",
+      "name": "Field Label",
+      "category": "forms",
+      "aliases": ["Input label", "Start time label"],
+      "description": "“Start time” names the group of departures.",
+      "purpose": "Provide a shared label for the three options.",
+      "bounds": {"x": 48, "y": 1054, "width": 155, "height": 46},
+      "suggestedProperties": [
+        "17 pt semibold",
+        "Associate with the group"
+      ]
+    },
+    {
+      "id": "start-time",
+      "parentId": "booking-sheet",
+      "name": "Segmented Control",
+      "category": "controls",
+      "aliases": ["Segmented buttons", "Segment group"],
+      "description": "Three adjacent options set one departure time for the run.",
+      "purpose": "Compare departure times and select one without opening a menu.",
+      "bounds": {"x": 48, "y": 1122, "width": 708, "height": 96},
+      "shape": {
+        "type": "polygon",
+        "points": [
+          [48, 1150],
+          [52, 1136],
+          [62, 1126],
+          [76, 1122],
+          [728, 1122],
+          [742, 1126],
+          [752, 1136],
+          [756, 1150],
+          [756, 1190],
+          [752, 1204],
+          [742, 1214],
+          [728, 1218],
+          [76, 1218],
+          [62, 1214],
+          [52, 1204],
+          [48, 1190]
+        ]
+      },
+      "state": "08:30 selected",
+      "suggestedProperties": [
+        "Single selection",
+        "Three equal-width segments",
+        "4 pt inner padding",
+        "Arrow keys change the selected time"
+      ],
+      "notes": [
+        "Use a labelled radio group on the web. Keep the focus ring distinct from the selection fill."
+      ]
+    },
+    {
+      "id": "early",
+      "parentId": "start-time",
+      "name": "Segment",
+      "category": "controls",
+      "aliases": ["Early start", "Segmented button"],
+      "description": "The left option offers the 07:00 departure.",
+      "purpose": "Choose the earliest run.",
+      "bounds": {"x": 56, "y": 1130, "width": 231, "height": 80},
+      "state": "Unselected",
+      "suggestedProperties": [
+        "Value 07:00",
+        "Use tabular numerals"
+      ]
+    },
+    {
+      "id": "focus",
+      "parentId": "start-time",
+      "name": "Focus Ring",
+      "category": "accessibility",
+      "aliases": ["Focus indicator", "Keyboard outline"],
+      "description": "A blue outline and white gap surround the active time.",
+      "purpose": "Show where keyboard input will go.",
+      "bounds": {"x": 283, "y": 1126, "width": 238, "height": 88},
+      "shape": {
+        "type": "polygon",
+        "points": [
+          [283, 1152],
+          [286, 1139],
+          [296, 1129],
+          [309, 1126],
+          [495, 1126],
+          [508, 1129],
+          [518, 1139],
+          [521, 1152],
+          [521, 1188],
+          [518, 1201],
+          [508, 1211],
+          [495, 1214],
+          [309, 1214],
+          [296, 1211],
+          [286, 1201],
+          [283, 1188]
+        ]
+      },
+      "state": "Visible",
+      "suggestedProperties": [
+        "2 pt outline",
+        "2 pt contrast gap",
+        "Keep visible at high zoom"
+      ]
+    },
+    {
+      "id": "morning",
+      "parentId": "focus",
+      "name": "Segment",
+      "category": "controls",
+      "aliases": ["Morning start", "Selected option"],
+      "description": "The filled centre option marks 08:30 as the chosen departure.",
+      "purpose": "Confirm the selected time independently of focus.",
+      "bounds": {"x": 291, "y": 1134, "width": 222, "height": 72},
+      "shape": {
+        "type": "polygon",
+        "points": [
+          [291, 1152],
+          [293, 1143],
+          [300, 1136],
+          [309, 1134],
+          [495, 1134],
+          [504, 1136],
+          [511, 1143],
+          [513, 1152],
+          [513, 1188],
+          [511, 1197],
+          [504, 1204],
+          [495, 1206],
+          [309, 1206],
+          [300, 1204],
+          [293, 1197],
+          [291, 1188]
+        ]
+      },
+      "state": "Selected",
+      "suggestedProperties": [
+        "Value 08:30",
+        "White text on indigo",
+        "Expose checked state"
+      ]
+    },
+    {
+      "id": "late",
+      "parentId": "start-time",
+      "name": "Segment",
+      "category": "controls",
+      "aliases": ["Late start", "Segmented button"],
+      "description": "The right option offers the 10:00 departure.",
+      "purpose": "Choose the latest run.",
+      "bounds": {"x": 517, "y": 1130, "width": 231, "height": 80},
+      "state": "Unselected",
+      "suggestedProperties": [
+        "Value 10:00",
+        "Use tabular numerals"
+      ]
+    },
+    {
+      "id": "pace-label",
+      "parentId": "booking-sheet",
+      "name": "Field Label",
+      "category": "forms",
+      "aliases": ["Pace label", "Input label"],
+      "description": "“Target pace” names the range input below.",
+      "purpose": "Clarify which running metric changes.",
+      "bounds": {"x": 48, "y": 1260, "width": 184, "height": 46},
+      "suggestedProperties": [
+        "17 pt semibold",
+        "Associate with the slider"
+      ]
+    },
+    {
+      "id": "pace-value",
+      "parentId": "booking-sheet",
+      "name": "Value Label",
+      "category": "controls",
+      "aliases": ["Pace readout", "Value indicator"],
+      "description": "The current pace reads 6:00 per kilometre.",
+      "purpose": "Report the exact slider value.",
+      "bounds": {"x": 621, "y": 1260, "width": 135, "height": 48},
+      "state": "6:00 /km",
+      "suggestedProperties": [
+        "Format as m:ss /km",
+        "Use tabular numerals",
+        "Update while adjusting"
+      ]
+    },
+    {
+      "id": "pace",
+      "parentId": "booking-sheet",
+      "name": "Slider",
+      "category": "controls",
+      "aliases": ["Range input", "Pace selector"],
+      "description": "The slider sets running pace between 4:30 and 7:30 per kilometre.",
+      "purpose": "Adjust the intended pace within the group’s supported range.",
+      "bounds": {"x": 46, "y": 1322, "width": 712, "height": 88},
+      "state": "6:00 /km",
+      "suggestedProperties": [
+        "Range 270–450 s/km",
+        "Value 360 s/km",
+        "Provide keyboard increments"
+      ],
+      "notes": [
+        "Speak the value as “six minutes per kilometre”. The step size cannot be read from this image."
+      ]
+    },
+    {
+      "id": "pace-rail",
+      "parentId": "pace",
+      "name": "Slider Track",
+      "category": "controls",
+      "aliases": ["Slider rail", "Track"],
+      "description": "A horizontal rail defines the distance between the pace limits.",
+      "purpose": "Show the full range of available values.",
+      "bounds": {"x": 72, "y": 1360, "width": 660, "height": 12},
+      "suggestedProperties": [
+        "330 pt length",
+        "6 pt thickness",
+        "3 pt end radius"
+      ]
+    },
+    {
+      "id": "pace-fill",
+      "parentId": "pace-rail",
+      "name": "Slider Fill",
+      "category": "controls",
+      "aliases": ["Active track", "Filled range"],
+      "description": "Indigo fills the rail from its left endpoint to the thumb centre.",
+      "purpose": "Show the current position along the range.",
+      "bounds": {"x": 72, "y": 1360, "width": 330, "height": 12},
+      "suggestedProperties": [
+        "50% of rail length",
+        "Match the thumb border colour"
+      ]
+    },
+    {
+      "id": "thumb-target",
+      "parentId": "pace",
+      "name": "Touch Target / Hit Area",
+      "category": "accessibility",
+      "aliases": ["Hit region", "Touch target"],
+      "description": "A proposed 44 pt interaction area surrounds the visible handle.",
+      "purpose": "Make the thumb easier to acquire by touch.",
+      "bounds": {"x": 358, "y": 1322, "width": 88, "height": 88},
+      "confidence": 0.6,
+      "suggestedProperties": [
+        "Centre on the thumb",
+        "44 × 44 pt hit area",
+        "Support dragging beyond the track"
+      ],
+      "notes": [
+        "The screenshot shows the thumb. The invisible touch boundary is a design recommendation."
+      ]
+    },
+    {
+      "id": "pace-thumb",
+      "parentId": "thumb-target",
+      "name": "Slider Thumb",
+      "category": "controls",
+      "aliases": ["Slider handle", "Knob"],
+      "description": "The circular handle marks the midpoint of the pace range.",
+      "purpose": "Drag to change the target pace.",
+      "bounds": {"x": 376, "y": 1340, "width": 52, "height": 52},
+      "shape": {
+        "type": "ellipse"
+      },
+      "state": "Midpoint",
+      "suggestedProperties": [
+        "26 pt diameter",
+        "5 pt indigo border",
+        "White centre",
+        "Clamp centre to rail endpoints"
+      ]
+    },
+    {
+      "id": "min-pace",
+      "parentId": "booking-sheet",
+      "name": "Endpoint Label",
+      "category": "controls",
+      "aliases": ["Minimum label", "Fastest pace"],
+      "description": "The left limit reads 4:30 per kilometre.",
+      "purpose": "Identify the fastest available pace.",
+      "bounds": {"x": 48, "y": 1408, "width": 115, "height": 40},
+      "suggestedProperties": [
+        "Align left",
+        "Show units",
+        "Minimum 270 s/km"
+      ]
+    },
+    {
+      "id": "max-pace",
+      "parentId": "booking-sheet",
+      "name": "Endpoint Label",
+      "category": "controls",
+      "aliases": ["Maximum label", "Slowest pace"],
+      "description": "The right limit reads 7:30 per kilometre.",
+      "purpose": "Identify the slowest available pace.",
+      "bounds": {"x": 641, "y": 1408, "width": 115, "height": 40},
+      "suggestedProperties": [
+        "Align right",
+        "Show units",
+        "Maximum 450 s/km"
+      ]
+    },
+    {
+      "id": "action-divider",
+      "parentId": "booking-sheet",
+      "name": "Divider",
+      "category": "layout",
+      "aliases": ["Separator", "Horizontal rule"],
+      "description": "A light rule separates the inputs from the reservation action.",
+      "purpose": "Mark the transition from editing to confirmation.",
+      "bounds": {"x": 0, "y": 1490, "width": 804, "height": 2},
+      "suggestedProperties": [
+        "1 pt thickness",
+        "Span the sheet width"
+      ]
+    },
+    {
+      "id": "reserve",
+      "parentId": "booking-sheet",
+      "name": "Primary Button",
+      "category": "actions",
+      "aliases": ["Primary action", "Reserve button"],
+      "description": "“Reserve my spot” is the highest-emphasis action on the sheet.",
+      "purpose": "Reserve the selected departure and pace.",
+      "bounds": {"x": 48, "y": 1530, "width": 708, "height": 116},
+      "shape": {
+        "type": "polygon",
+        "points": [
+          [48, 1562],
+          [50, 1550],
+          [57, 1539],
+          [68, 1532],
+          [80, 1530],
+          [724, 1530],
+          [736, 1532],
+          [747, 1539],
+          [754, 1550],
+          [756, 1562],
+          [756, 1614],
+          [754, 1626],
+          [747, 1637],
+          [736, 1644],
+          [724, 1646],
+          [80, 1646],
+          [68, 1644],
+          [57, 1637],
+          [50, 1626],
+          [48, 1614]
+        ]
+      },
+      "state": "Enabled",
+      "suggestedProperties": [
+        "58 pt height",
+        "16 pt corner radius",
+        "Prevent duplicate submissions"
+      ]
+    },
+    {
+      "id": "forward",
+      "parentId": "reserve",
+      "name": "Trailing Icon",
+      "category": "icons",
+      "aliases": ["End icon", "Forward arrow"],
+      "description": "A right arrow follows the reservation label.",
+      "purpose": "Reinforce the next step in booking.",
+      "bounds": {"x": 529, "y": 1566, "width": 44, "height": 44},
+      "suggestedProperties": [
+        "22 pt icon frame",
+        "12 pt label gap",
+        "Share the button hit area"
+      ]
+    },
+    {
+      "id": "safe-bottom",
+      "parentId": "booking",
+      "name": "Safe Area Inset",
+      "category": "mobile",
+      "aliases": ["Bottom inset", "Safe area padding"],
+      "description": "The bottom strip reserves space for the system gesture area.",
+      "purpose": "Keep the reservation action clear of system gestures.",
+      "bounds": {"x": 0, "y": 1680, "width": 804, "height": 68},
+      "confidence": 0.8,
+      "suggestedProperties": [
+        "Use the device’s bottom inset",
+        "Extend the sheet background to the edge"
+      ],
+      "notes": [
+        "The 34 pt estimate is specific to this mock screen. Read the system inset at runtime."
+      ]
+    },
+    {
+      "id": "home",
+      "parentId": "safe-bottom",
+      "name": "Home Indicator",
+      "category": "mobile",
+      "aliases": ["Gesture handle", "Home bar"],
+      "description": "A black rounded mark sits at the bottom of the screen.",
+      "purpose": "Indicate where a system swipe can start.",
+      "bounds": {"x": 266, "y": 1716, "width": 272, "height": 10},
+      "suggestedProperties": [
+        "Let the operating system draw it",
+        "Keep controls above the inset"
+      ]
+    }
+  ]
+}
